@@ -669,8 +669,8 @@ export const Tabletop: React.FC<TabletopProps> = ({
 
           {/* Center Basement Arena (Room + Monsters + Shop) */}
           <section className={`arena-board ${mobileTab !== 'board' ? 'hide-on-mobile' : ''}`}>
-            {/* Active Combat Banner + Dice Readout */}
-            {(view.combat || view.lastDiceEvent) && (
+            {/* Active Combat Banner + Dice Readout (avoid duplicate when topStack already shows pending die) */}
+            {((view.combat && view.legal.canRollCombat) || (view.lastDiceEvent && topStack?.rollValue === undefined)) && (
               <div
                 style={{
                   display: 'flex',
@@ -712,9 +712,35 @@ export const Tabletop: React.FC<TabletopProps> = ({
               </div>
             )}
 
+            {/* Compact Horizontal Room Banner on Mobile (keeps Monsters & Stats above the fold!) */}
+            {activeRoom && (
+              <button
+                type="button"
+                className="mobile-room-bar"
+                onClick={() =>
+                  setInspected({
+                    deckType: 'room',
+                    title: activeRoom.name,
+                    artId: activeRoom.artId,
+                    subtitle: 'Requiem Floor Modifier',
+                    rulesText: `${activeRoom.text}\n\nAt the end of a turn where any monster died, the active player may cycle this Room.`,
+                  })
+                }
+              >
+                <span style={{ fontSize: '0.68rem', fontWeight: 900, background: '#4c2f6e', color: '#f3e8ff', padding: '2px 7px', borderRadius: 6 }}>
+                  ROOM
+                </span>
+                <strong style={{ fontSize: '0.82rem', color: '#f4ead5' }}>{activeRoom.name}</strong>
+                <span style={{ fontSize: '0.76rem', color: '#d8c5b0', flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {activeRoom.shortHint}
+                </span>
+                <span style={{ fontSize: '0.7rem', color: '#c4b5fd', fontWeight: 700 }}>Inspect</span>
+              </button>
+            )}
+
             <div className="arena-zones">
-              {/* Requiem Room Zone */}
-              <div>
+              {/* Requiem Room Zone (Desktop Card) */}
+              <div className="desktop-room-col">
                 <div className="arena-section-label">
                   <span>Active Room</span>
                   <span>{view.deckCounts.room} left</span>

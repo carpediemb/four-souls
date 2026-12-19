@@ -703,9 +703,24 @@ button:disabled {
 
 .player-mat-grid {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 1.3fr);
   gap: 12px;
   align-items: start;
+}
+
+.player-mat-grid > * {
+  min-width: 0;
+}
+
+.mobile-room-bar {
+  display: none;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(61, 44, 84, 0.85) 0%, rgba(30, 21, 38, 0.92) 100%);
+  border: 1.5px solid #6b4e8e;
 }
 
 .hand-scroll {
@@ -714,10 +729,11 @@ button:disabled {
   overflow-x: auto;
   padding: 6px 2px 8px;
   align-items: stretch;
+  scrollbar-width: thin;
 }
 
 .hand-card-wrap {
-  flex: 0 0 132px;
+  flex: 0 0 138px;
 }
 
 /* Dice Animation */
@@ -803,11 +819,21 @@ button:disabled {
     padding: 8px 8px 16px;
     gap: 8px;
   }
+  .arena-section-label {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
   .mobile-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     padding: 6px 8px 0;
+  }
+  .mobile-room-bar {
+    display: flex;
+  }
+  .desktop-room-col {
+    display: none;
   }
   .mobile-tab-btn {
     min-height: 40px;
@@ -830,10 +856,17 @@ button:disabled {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .deck-tile {
-    min-height: 112px;
+    min-height: 86px;
     grid-column: span 2;
   }
+  .hand-scroll {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    padding: 4px 0 6px;
+  }
   .hand-card-wrap {
-    flex: 0 0 124px;
+    flex: none;
+    min-width: 0;
   }
 }

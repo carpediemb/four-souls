@@ -173,7 +173,39 @@ export const CardArt: React.FC<CardArtProps> = ({ artId, size = 76 }) => {
       );
     }
 
-    const bodyFill = artId.startsWith('boss_') ? '#d99a8b' : isFly ? '#2b272c' : '#c78c7a';
+    const isHorseman = artId === 'boss_horseman' || artId === 'boss_death';
+    const isSpider = artId === 'mon_spider' || artId === 'mon_trite';
+    const isGaper = artId === 'mon_gaper';
+
+    if (isHorseman) {
+      return (
+        <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+          <path d="M22 68 Q60 44 98 68" fill="#3a2923" stroke="#140c0a" strokeWidth="3.2" />
+          <ellipse cx="60" cy="36" rx="22" ry="20" fill="#e5dfd3" stroke="#140c0a" strokeWidth="3.2" />
+          <path d="M40 24 L50 10 L60 22 L70 10 L80 24 Z" fill="#b45309" stroke="#140c0a" strokeWidth="2.5" />
+          <circle cx="51" cy="36" r="5" fill="#140c0a" />
+          <circle cx="69" cy="36" r="5" fill="#140c0a" />
+          <circle cx="51" cy="36" r="2" fill="#fbbf24" />
+          <circle cx="69" cy="36" r="2" fill="#fbbf24" />
+          <path d="M51 49 H69 M55 46 V52 M60 46 V52 M65 46 V52" stroke="#140c0a" strokeWidth="2.4" />
+          <path d="M84 14 C104 20 102 44 88 52" fill="none" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      );
+    }
+
+    if (isSpider) {
+      return (
+        <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+          <path d="M36 46 L16 32 M34 52 L14 54 M38 58 L20 72 M84 46 L104 32 M86 52 L106 54 M82 58 L100 72" stroke="#140c0a" strokeWidth="4" strokeLinecap="round" />
+          <ellipse cx="60" cy="49" rx="24" ry="19" fill="#231c21" stroke="#140c0a" strokeWidth="3.2" />
+          <circle cx="50" cy="46" r="3.8" fill="#ef4444" />
+          <circle cx="60" cy="42" r="4.5" fill="#ef4444" />
+          <circle cx="70" cy="46" r="3.8" fill="#ef4444" />
+        </svg>
+      );
+    }
+
+    const bodyFill = artId.startsWith('boss_') ? '#d99a8b' : isFly ? '#2b272c' : isGaper ? '#e6bfb0' : '#c78c7a';
     return (
       <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
         {isFly && (
@@ -183,6 +215,12 @@ export const CardArt: React.FC<CardArtProps> = ({ artId, size = 76 }) => {
           </>
         )}
         <ellipse cx="60" cy="48" rx="30" ry="26" fill={bodyFill} stroke="#140c0a" strokeWidth="3.5" />
+        {isGaper && (
+          <>
+            <rect x="44" y="42" width="7" height="16" rx="3" fill="#b91c1c" opacity="0.82" />
+            <rect x="69" y="42" width="7" height="16" rx="3" fill="#b91c1c" opacity="0.82" />
+          </>
+        )}
         <circle cx="48" cy="40" r="5.5" fill="#140c0a" />
         <circle cx="72" cy="40" r="5.5" fill="#140c0a" />
         <circle cx="48" cy="40" r="2" fill="#ef4444" />
@@ -233,6 +271,80 @@ export const CardArt: React.FC<CardArtProps> = ({ artId, size = 76 }) => {
         <circle cx="60" cy="43" r="28" fill={coinFill} stroke="#1a120f" strokeWidth="3.5" />
         <circle cx="60" cy="43" r="20" fill="none" stroke="#1a120f" strokeWidth="2" strokeDasharray="4 3" />
         <text x="60" y="51" textAnchor="middle" fontSize="24" fontWeight="900" fill="#1a120f">¢</text>
+      </svg>
+    );
+  }
+
+  if (artId.includes('pill')) {
+    const c1 = artId.includes('red') ? '#dc2626' : '#2563eb';
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <g transform="rotate(-24 60 43)">
+          <rect x="26" y="29" width="68" height="28" rx="14" fill="#f8fafc" stroke="#140c0a" strokeWidth="3.5" />
+          <path d="M60 29 H80 A14 14 0 0 1 80 57 H60 Z" fill={c1} stroke="#140c0a" strokeWidth="3.2" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (artId === 'loot_butter_bean') {
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <path d="M36 52 C28 32 48 16 70 22 C88 28 92 48 76 62 C62 72 44 68 36 52 Z" fill="#fef08a" stroke="#140c0a" strokeWidth="3.5" />
+        <path d="M48 40 Q60 32 68 42" fill="none" stroke="#a16207" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="88" cy="24" r="7" fill="#bef264" opacity="0.85" />
+        <circle cx="96" cy="36" r="5" fill="#bef264" opacity="0.7" />
+      </svg>
+    );
+  }
+
+  if (artId === 'item_lord_pit' || artId === 'item_brimstone') {
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <path d="M54 44 L16 20 L24 54 L46 60 Z M66 44 L104 20 L96 54 L74 60 Z" fill="#2c191d" stroke="#140c0a" strokeWidth="3.2" />
+        <circle cx="60" cy="44" r="16" fill="#991b1b" stroke="#140c0a" strokeWidth="3.2" />
+        <path d="M52 38 L60 52 L68 38" fill="none" stroke="#fde047" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (artId === 'item_dark_bum') {
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <ellipse cx="60" cy="44" rx="24" ry="22" fill="#3b2d38" stroke="#140c0a" strokeWidth="3.5" />
+        <circle cx="51" cy="40" r="4.5" fill="#ef4444" />
+        <circle cx="69" cy="40" r="4.5" fill="#ef4444" />
+        <path d="M50 54 Q60 60 70 54" fill="none" stroke="#f8fafc" strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (artId.includes('battery')) {
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <rect x="38" y="20" width="44" height="52" rx="6" fill="#334155" stroke="#140c0a" strokeWidth="3.5" />
+        <rect x="48" y="12" width="24" height="8" rx="2" fill="#94a3b8" stroke="#140c0a" strokeWidth="2.8" />
+        <polygon points="62,28 48,48 59,48 56,64 72,43 61,43" fill="#fde047" stroke="#140c0a" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (artId === 'loot_credit') {
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <rect x="20" y="22" width="80" height="46" rx="8" fill="#1e3a8a" stroke="#140c0a" strokeWidth="3.5" />
+        <rect x="20" y="32" width="80" height="10" fill="#0f172a" />
+        <rect x="30" y="48" width="18" height="10" rx="2" fill="#fbbf24" />
+      </svg>
+    );
+  }
+
+  if (artId.includes('knife') || artId.includes('razor') || artId.includes('blood')) {
+    return (
+      <svg viewBox="0 0 120 86" style={s} aria-hidden="true">
+        <path d="M26 64 L54 44 L86 16 C92 28 84 46 62 56 L36 70 Z" fill="#cbd5e1" stroke="#140c0a" strokeWidth="3.2" />
+        <path d="M72 28 C78 32 76 42 66 48" stroke="#dc2626" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <rect x="22" y="58" width="18" height="10" rx="3" transform="rotate(-30 31 63)" fill="#5c3621" stroke="#140c0a" strokeWidth="2.8" />
       </svg>
     );
   }

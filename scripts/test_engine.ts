@@ -102,6 +102,54 @@ console.log('Running Four Souls v2 Engine Fixture & Simulation Suite...');
   console.log('✓ Exact v2 rules (The Bone 5 counters, Delirium, Bribes) verified');
 }
 
+// 2B. Verify Azazel Lord of the Pit BOTH branches (cancel attack + out-of-combat 4+ roll) & text alignment
+{
+  const lotpDef = ITEM_MAP.get('lord_of_the_pit')!;
+  assert.ok(lotpDef.shortHint.includes('4+: 1 dmg'), 'Lord of the Pit shortHint matches spec');
+  assert.ok(lotpDef.text.includes('roll 4+'), 'Lord of the Pit full text matches spec');
+
+  const m = createMatch({
+    players: [
+      { id: 'az', name: 'AzazelPlayer', isBot: false },
+      { id: 'r1', name: 'Rival', isBot: true },
+    ],
+    mode: 'classic',
+    seed: 42,
+  });
+  m.players[0].draftOptions = ['azazel', 'isaac', 'judas'];
+  m.players[1].draftOptions = ['maggy', 'cain', 'samson'];
+  dispatchAction(m, { type: 'DRAFT_CHARACTER', playerId: 'az', characterId: 'azazel' });
+  dispatchAction(m, { type: 'DRAFT_CHARACTER', playerId: 'r1', characterId: 'maggy' });
+  const lotp = m.players[0].items.find((i) => i.defId === 'lord_of_the_pit')!;
+
+  // Branch A: out-of-combat -> pushes azazel 4+ effect roll onto stack
+  const outCombat = dispatchAction(m, { type: 'ACTIVATE_ITEM', playerId: 'az', itemUid: lotp.uid });
+  assert.equal(outCombat.ok, true);
+  // Drain stack
+  let g = 0;
+  while (m.stack.length > 0 && g++ < 15) {
+    const ba = chooseNextBotAction(m);
+    if (ba) dispatchAction(m, ba);
+    else dispatchAction(m, { type: 'PASS_PRIORITY', playerId: 'az' });
+  }
+  assert.equal(m.lastDiceEvent?.label.includes('Lord of the Pit'), true, 'Out-of-combat branch rolled Lord of the Pit die');
+
+  // Branch B: in-combat -> cancels active attack cleanly
+  lotp.tapped = false;
+  m.players[0].fullControl = true;
+  dispatchAction(m, { type: 'ATTACK_MONSTER', playerId: 'az', slotIndex: 1 });
+  assert.ok(m.combat !== null, 'Combat started against slot 1');
+  const cancelAct = dispatchAction(m, { type: 'ACTIVATE_ITEM', playerId: 'az', itemUid: lotp.uid });
+  assert.equal(cancelAct.ok, true);
+  while (m.stack.length > 0 && g++ < 30) {
+    const ba = chooseNextBotAction(m);
+    if (ba) dispatchAction(m, ba);
+    else dispatchAction(m, { type: 'PASS_PRIORITY', playerId: 'az' });
+  }
+  assert.equal(m.combat, null, 'In-combat branch cancelled active attack cleanly');
+  console.log('✓ Azazel Lord of the Pit both branches & text verified');
+}
+
 // 3. Verify 15 Full 3-Bot Matches Complete Cleanly Without Stalls or Errors
 let totalTurns = 0;
 let victories = 0;

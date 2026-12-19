@@ -1238,6 +1238,16 @@ function resolveEffectRollOutcome(state: MatchState, controller: PlayerState, it
         addLog(state, `Portable Slot (${roll}): ${controller.name} JACKPOT Loot 2!`, 'info');
       }
     }
+  } else if (item.rollPurpose === 'azazel') {
+    const mon = item.targetMonsterUid
+      ? state.monsterSlots.find((m) => m?.uid === item.targetMonsterUid)
+      : state.monsterSlots.find((m) => m !== null);
+    if (roll >= 4 && mon) {
+      addLog(state, `Lord of the Pit rolled ${roll} (4+): blasting ${MONSTER_MAP.get(mon.defId)?.name} for 1 damage!`, 'combat');
+      dealDamageToMonster(state, mon, 1, controller);
+    } else {
+      addLog(state, `Lord of the Pit rolled ${roll} (needed 4+): brimstone beam missed!`, 'combat');
+    }
   }
 }
 
@@ -1611,8 +1621,34 @@ function resolveCardEffect(
         }
         addLog(state, `Lord of the Pit: ${controller.name} flew out of combat safely!`, 'stack');
       } else {
-        controller.tempRollMod += 1;
-        addLog(state, `Lord of the Pit: ${controller.name} gains +1 to rolls this turn.`, 'info');
+        const targetMon = targetMonster ?? state.monsterSlots.find((m) => m !== null);
+        const raw = rollD6(state);
+        state.lastDiceEvent = {
+          id: allocUid(state, 'die'),
+          raw,
+          final: raw,
+          rollerName: controller.name,
+          outcome: 'pending',
+          label: `Lord of the Pit rolled ${raw} (needs 4+ for 1 dmg)`,
+        };
+        pushStackItem(
+          state,
+          {
+            id: allocUid(state, 'stk'),
+            type: 'effect_roll',
+            controllerId: controller.id,
+            sourceDefId: 'lord_of_the_pit',
+            targetMonsterUid: targetMon?.uid,
+            title: `Lord of the Pit Roll (${raw} vs 4+)`,
+            description: `On 4+, deals 1 dmg to ${targetMon ? MONSTER_MAP.get(targetMon.defId)?.name : 'monster'}.`,
+            artId: 'item_lord_pit',
+            rollValue: raw,
+            rollDelta: 0,
+            rollPurpose: 'azazel',
+            evasionNeeded: 4,
+          },
+          false
+        );
       }
       break;
 
@@ -2213,7 +2249,12 @@ export function dispatchAction(state: MatchState, action: GameAction): { ok: boo
 
     player.hand.splice(idx, 1);
     const def = LOOT_MAP.get(card.defId)!;
-    addLog(state, `${player.name} played ${def.name}!`, 'stack');
+    const tgtPlayer = action.targetPlayerId ? getPlayer(state, action.targetPlayerId)?.name : null;
+    const tgtMon = action.targetMonsterUid
+      ? MONSTER_MAP.get(state.monsterSlots.find((m) => m?.uid === action.targetMonsterUid)?.defId ?? '')?.name
+      : null;
+    const tgtLabel = tgtPlayer ? ` → ${tgtPlayer}` : tgtMon ? ` → ${tgtMon}` : '';
+    addLog(state, `${player.name} played ${def.name}${tgtLabel}!`, 'stack');
 
     pushStackItem(
       state,
@@ -2223,8 +2264,8 @@ export function dispatchAction(state: MatchState, action: GameAction): { ok: boo
         controllerId: player.id,
         sourceUid: card.uid,
         sourceDefId: def.id,
-        title: def.name,
-        description: def.shortHint,
+        title: `${def.name}${tgtLabel}`,
+        description: `${def.shortHint}${tgtLabel}`,
         artId: def.artId,
         targetPlayerId: action.targetPlayerId,
         targetMonsterUid: action.targetMonsterUid,

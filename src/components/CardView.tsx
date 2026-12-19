@@ -154,11 +154,11 @@ export const CardView: React.FC<CardViewProps> = ({
             ))}
           </div>
         )}
-        <div style={{ fontWeight: 600, fontSize: compact ? '0.67rem' : '0.72rem' }}>{bodyText}</div>
+        <div style={{ fontWeight: 600, fontSize: compact ? '0.74rem' : '0.78rem', lineHeight: 1.28 }}>{bodyText}</div>
         {footerHint && (
           <div
             style={{
-              fontSize: '0.66rem',
+              fontSize: '0.7rem',
               fontWeight: 800,
               color: '#7c2d12',
               borderTop: '1px dashed rgba(28,20,16,0.2)',

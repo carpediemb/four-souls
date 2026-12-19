@@ -143,7 +143,7 @@ export const App: React.FC = () => {
         return prev;
       });
       setLocalVersion((v) => v + 1);
-    }, 540);
+    }, 260);
 
     return () => clearTimeout(timer);
   }, [localMatch, localVersion, screen]);
@@ -432,8 +432,11 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              <div style={{ fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
-                Seated Players ({seats.length}/4)
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
+                <span>Seated Players ({seats.length}/4)</span>
+                <span style={{ color: seats.length >= 2 ? '#34d399' : '#fbbf24' }}>
+                  {seats.length >= 2 ? 'Ready to Start' : 'Min 2 (or Auto-Bot)'}
+                </span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
